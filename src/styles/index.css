@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+.font-futuristic {
+    font-family: "Orbitron", sans-serif;
+    letter-spacing: 0.08em;
+}
+
+@keyframes scan {
+    0% {
+        top: 0%;
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        top: 100%;
+        opacity: 0;
+    }
+}
+
+@keyframes spin-slow {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-scan {
+    animation: scan 2s linear infinite;
+}
+
+.animate-spin-slow {
+    animation: spin-slow 8s linear infinite;
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(100vw);
+    }
+
+    to {
+        transform: translateX(-150%);
+    }
+}
+
+.animate-drift {
+    animation: drift linear infinite;
+}
+
+@keyframes gradient-flow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.animate-gradient-flow {
+    animation: gradient-flow 6s ease-infinite;
+}
+
+.transform-gpu {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+
+.no-scrollbar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.no-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+
+@keyframes jump {
+    0% {
+        top: 128px;
+    }
+
+    30% {
+        top: 30px;
+    }
+
+    70% {
+        top: 30px;
+    }
+
+    100% {
+        top: 128px;
+    }
+}
+
+@keyframes slide {
+    0% {
+        left: 100%;
+    }
+
+    100% {
+        left: -50px;
+    }
+}
+
+.animate-jump {
+    animation: jump 500ms linear;
+}
+
+.animate-slide {
+    animation: slide 1.5s infinite linear;
+}
+
+
+/*DancingRobot*/
+@keyframes groove {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(15px);
+    }
+}
+
+@keyframes headBop {
+
+    0%,
+    100% {
+        transform: rotate(0deg) translateY(0);
+    }
+
+    25% {
+        transform: rotate(-5deg) translateY(2px);
+    }
+
+    75% {
+        transform: rotate(5deg) translateY(2px);
+    }
+}
+
+@keyframes blink {
+
+    0%,
+    48%,
+    52%,
+    100% {
+        transform: scaleY(1);
+    }
+
+    50% {
+        transform: scaleY(0.1);
+    }
+}
+
+@keyframes equalizer {
+
+    0%,
+    100% {
+        height: 30%;
+    }
+
+    50% {
+        height: 95%;
+    }
+}
+
+@keyframes swingLeft {
+
+    0%,
+    100% {
+        transform: rotate(15deg);
+    }
+
+    50% {
+        transform: rotate(+35deg);
+    }
+}
+
+@keyframes swingRight {
+
+    0%,
+    100% {
+        transform: rotate(-15deg);
+    }
+
+    50% {
+        transform: rotate(-35deg);
+    }
+}
+
+@keyframes legMove {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+@keyframes shadowScale {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: scale(0.8);
+        opacity: 0.7;
+    }
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(100px) rotate(0deg);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 0.8;
+    }
+
+    80% {
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translateY(-100px) rotate(20deg);
+        opacity: 0;
+    }
+}
+
+@keyframes signFloat {
+
+    0%,
+    100% {
+        transform: rotate(6deg) translateY(0);
+    }
+
+    50% {
+        transform: rotate(4deg) translateY(-5px);
+    }
+}
