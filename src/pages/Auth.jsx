@@ -306,7 +306,7 @@ const Auth = () => {
                                     <input
                                         type="text"
                                         name="name"
-                                        placeholder="Arindam Pal"
+                                        placeholder="Jhon Doe"
                                         value={formData.name}
                                         onChange={handleChange}
                                         className="w-full px-5 py-4 rounded-2xl bg-white/5 text-white border border-white/10 focus:border-blue-500/50 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all duration-300 placeholder:text-slate-600"

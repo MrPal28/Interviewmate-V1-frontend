@@ -1,7 +1,7 @@
 
 export default function DancingRobot({ message = "Hi I'm Circuit" }) {
   return (
-    <div className="group min-h-screen w-full flex items-center justify-center overflow-hidden relative font-sans selection:bg-cyan-500/20">
+    <div className="group h-full w-full flex items-center justify-center overflow-hidden relative font-sans selection:bg-cyan-500/20">
       {/* --- SPACE BACKGROUND ELEMENTS --- */}
       {/* Cosmic Glow (Backlight) */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
@@ -26,7 +26,7 @@ export default function DancingRobot({ message = "Hi I'm Circuit" }) {
 
       {/* --- ZERO GRAVITY WRAPPER --- */}
       {/* Added a slow bounce (duration 10s) to simulate floating in space without gravity */}
-      <div className="animate-[bounce_10s_infinite]">
+      <div className="animate-[bounce_10s_infinite] pt-45">
         
         {/* --- ROBOT CONTAINER (UNTOUCHED) --- */}
         <div className="relative z-20 flex flex-col items-center animate-[groove_3s_ease-in-out_infinite] group-hover:[animation-duration:1.5s]">

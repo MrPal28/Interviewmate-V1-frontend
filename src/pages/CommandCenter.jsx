@@ -27,7 +27,7 @@ function CommandCenter() {
             description: 'Boost confidence with smart interview practice.',
             color: '#a855f7',
             shadow: 'shadow-purple-500/20',
-            page: '/interview',
+            page: '/interview-system-check',
             icon: <Bot size={48} />
         },
         {
@@ -107,7 +107,7 @@ function CommandCenter() {
     return (
         <>
             <Navbar MainButtonText="Profile" MainButtonRoute="/profile" SubButtonText='Home' SubButtonRoute='/' />
-            <div className="min-h-screen bg-neutral-950 flex items-center justify-center p-4 pt-18 overflow-hidden relative selection:bg-white/20">
+            <div className="min-h-screen bg-neutral-950 flex items-center justify-center p-4 pt-20 overflow-hidden relative selection:bg-white/20">
                 <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-indigo-600/20 rounded-full blur-[100px]" style={{ willChange: "transform" }} />
                 <div className="absolute bottom-[10%] right-[-5%] w-150 h-150 bg-cyan-600/10 rounded-full blur-[100px]" style={{ willChange: "transform" }} />
                 <div className="absolute top-1/4 right-[-12%] w-100 h-175 bg-indigo-500/10 rounded-full blur-[130px]" style={{ willChange: "transform" }} />
@@ -129,7 +129,7 @@ function CommandCenter() {
                 <div className="w-full max-w-6xl relative z-10">
                     <div className="text-center mb-16 relative">
                         <div className="inline-block relative">
-                            <h1 className="text-5xl font-black text-transparent bg-clip-text bg-linear-to-b from-white to-slate-400 mb-2 tracking-tighter">
+                            <h1 className="text-3xl font-black text-transparent bg-clip-text bg-linear-to-b from-white to-slate-400 mb-2 tracking-tighter">
                                 COMMAND CENTER
                             </h1>
                             <div className="h-1 w-full bg-linear-to-r from-transparent via-slate-500 to-transparent opacity-50" />
@@ -139,7 +139,7 @@ function CommandCenter() {
                         </p>
                     </div>
 
-                    <div className="relative h-96 flex items-center justify-center perspective-1000">
+                    <div className="relative h-72 flex items-center justify-center perspective-1000">
 
                         {cards.map((card, index) => {
                             const position = getCardPosition(index);
@@ -155,7 +155,7 @@ function CommandCenter() {
                             return (
                                 <button
                                     key={card.id}
-                                    className="absolute w-85 h-105 transition-all duration-700 cubic-bezier(0.25, 0.8, 0.25, 1)"
+                                    className="absolute w-72 h-94 transition-all duration-700 cubic-bezier(0.25, 0.8, 0.25, 1)"
                                     onClick={() => (navigate(card.page))}
                                     style={{
                                         transform: `translateX(${translateX}px) rotateY(${rotateY}deg) scale(${scale})`,
@@ -194,10 +194,10 @@ function CommandCenter() {
                                                     style={{ color: isCenter ? card.color : undefined }}>
                                                     {card.subtitle}
                                                 </h3>
-                                                <h2 className="text-3xl font-bold text-white mb-4 tracking-tight">
+                                                <h2 className="text-xl font-bold text-white mb-4 tracking-tight">
                                                     {card.title}
                                                 </h2>
-                                                <p className="text-sm text-slate-400 leading-relaxed border-l-2 border-white/10 pl-3">
+                                                <p className="text-xs text-slate-400 leading-relaxed border-l-2 border-white/10 pl-3">
                                                     {card.description}
                                                 </p>
                                             </div>

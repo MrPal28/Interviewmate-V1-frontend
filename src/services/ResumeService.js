@@ -1,7 +1,7 @@
 import UserService from "./UserService";
 
-// const API_URL = "http://api.interviewmate.site/api/v1";
-const API_URL = "http://localhost/api/v1";
+const API_URL = "http://api.interviewmate.site/api/v1";
+// const API_URL = "http://localhost/api/v1";
 const allowedMime = ['application/pdf'];
 const allowedExtensions = ['.doc', '.docx'];
 

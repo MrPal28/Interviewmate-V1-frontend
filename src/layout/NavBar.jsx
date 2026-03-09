@@ -8,7 +8,7 @@ const Navbar = ({ MainButtonText, MainButtonRoute, SubButtonText, SubButtonRoute
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-6 px-4">
+    <div className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 px-4">
       <motion.nav
         layout
         initial={{ y: -100, opacity: 0 }}
@@ -22,7 +22,7 @@ const Navbar = ({ MainButtonText, MainButtonRoute, SubButtonText, SubButtonRoute
           damping: 30,
           duration: 0.8
         }}
-        className={`relative w-full max-w-4xl border bg-neutral-900/90 border-white/10 backdrop-blur-3xl shadow-2xl overflow-hidden ${isMobileMenuOpen ? "rounded-6xl" : "rounded-4xl"}`}>
+        className={`relative w-full max-w-3xl border bg-neutral-900/90 border-white/10 backdrop-blur-3xl shadow-2xl overflow-hidden ${isMobileMenuOpen ? "rounded-6xl" : "rounded-4xl"}`}>
 
         <motion.div layout className="flex flex-col w-full">
           <div className="flex items-center justify-between px-4 py-3">
@@ -30,7 +30,7 @@ const Navbar = ({ MainButtonText, MainButtonRoute, SubButtonText, SubButtonRoute
               <div className="relative p-2 rounded-xl bg-linear-to-tr from-indigo-600 to-violet-600">
                 <Zap size={18} className="text-white fill-white" />
               </div>
-              <span className="font-bold font-futuristic text-2xl text-white pr-10">
+              <span className="font-bold font-futuristic sm:text-2xl text-xl text-white pr-10">
                 Interview <span className="text-indigo-400">Mate</span>
               </span>
             </motion.div>

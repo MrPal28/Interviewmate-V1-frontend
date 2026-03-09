@@ -1,7 +1,8 @@
 import { FcGoogle } from "react-icons/fc";
 
 
-const BASE_URL="http://localhost/oauth2/authorization";
+// const BASE_URL="http://localhost/oauth2/authorization";
+const BASE_URL="https://api.interviewmate.site/oauth2/authorization";
 const OAUTH_PROVIDERS = [
     {
         id: "google",
