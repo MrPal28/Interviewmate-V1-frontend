@@ -3,12 +3,14 @@ import { useState } from 'react';
 import {
     Download, Plus, Trash2, Layout, FileText,
     Briefcase, GraduationCap, Code, RefreshCw,
-    Eye, PenLine, Palette, ArrowBigLeft, ZoomIn, ZoomOut
+    Eye, PenLine, Palette, ArrowBigLeft, ZoomIn, ZoomOut, Save,
+    Wrench, FolderGit2
 } from 'lucide-react';
 import { toPng } from "html-to-image";
 import jsPDF from "jspdf";
 import { useNavigate } from "react-router-dom"
 import { templates, ResumeTemplate } from "../services/ResumeBuilderData";
+import ResumeService from '../services/ResumeService';
 
 const InputGroup = ({ label, value, onChange, placeholder, type = "text", as = "input" }) => {
     const Tag = as;
@@ -57,25 +59,54 @@ const SectionHeader = ({ icon: Icon, label, onAdd }) => (
     </div>
 );
 
+const SaveResume = async (props) => {
+    if (!props.isChanged) {
+        return
+    }
+    const res = await ResumeService.saveResumeData(props.resumeData);
+    if (res.id) {
+        localStorage.setItem('resumeid', res.id)
+        props.setSaveStatus('Saved');
+        setTimeout(() => {
+        props.setSaveStatus('Save');
+        }, 2000);
+    }
+};
 
 const ResumeBuilder = () => {
     const [selectedTemplate, setSelectedTemplate] = useState(0);
-    const [activeTab, setActiveTab] = useState('editor');
+    const [activeTab, setActiveTab] = useState('templates');
     const navigate = useNavigate();
-    const [zoom, setZoom] = useState(0.65);
+    const [zoom, setZoom] = useState(0.80);
+    const [isChanged, setIsChanged] = useState(false);
+    const [saveStatus, setSaveStatus] = useState('Save');
 
     const handleZoomIn = () => setZoom(prev => Math.min(prev + 0.1, 2)); // Max 200%
     const handleZoomOut = () => setZoom(prev => Math.max(prev - 0.1, 0.3)); // Min 30%
 
+    // Updated to match the new JSON format perfectly
     const initialData = {
-        fullName: '',
-        email: 'ray@example.com',
-        phone: '+91 70442850XX',
-        location: 'New York, NY',
-        summary: 'Experienced professional with strong technical skills and proven track record.',
-        experience: [{ company: 'Tech Corp', position: 'Senior Developer', duration: '2020-2024', description: 'Led team of 5 developers' }],
-        education: [{ school: 'State University', degree: 'B.S. Computer Science', year: '2020' }],
-        skills: ['React', 'JavaScript', 'Node.js', 'CSS', 'HTML']
+        personalInfo: {
+            fullName: 'Interview Mate',
+            email: 'your@interviewmate.com',
+            phone: '98349XXXXX',
+            location: 'Kolkata, India',
+            linkedIn: 'https://www.linkedin.com/in/interviewmate3000',
+            portfolio: 'https://interviewmate.site'
+        },
+        summary: 'Experienced Java developer with strong microservices and cloud knowledge. Skilled in building scalable, high-performance backend systems.',
+        experiences: [
+            { company: 'ABC Tech Pvt Ltd', position: 'Java Developer', startDate: '2021-07', endDate: '2023-06', current: false, description: 'Developed microservices using Spring Boot and Kafka.' }
+        ],
+        projects: [
+            { name: 'E-Wallet Microservices App', description: 'Built a wallet & payment platform with Kafka & Redis integration.', technologies: ['Java', 'Spring Boot', 'Kafka'], link: 'https://github.com/MrPal28/E-Wallet' }
+        ],
+        education: [
+            { institution: 'ZXY University', degree: 'BCA', field: 'Computer Science', startDate: '2018-07', endDate: '2021-06', gpa: '8.5' }
+        ],
+        skills: [
+            { category: 'Programming Languages', items: ['Java', 'Python', 'SQL', 'JavaScript'] }
+        ]
     };
 
     const [formData, setFormData] = useState(initialData);
@@ -88,34 +119,68 @@ const ResumeBuilder = () => {
         setTimeout(() => setReflecting(false), 800);
     };
 
-    const handleInputChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+    // Form Change Handlers for Nested Structure
+    const handlePersonalInfoChange = (field, value) => {
+        setFormData(prev => ({ ...prev, personalInfo: { ...prev.personalInfo, [field]: value } }));
+        setIsChanged(true);
+    };
+
+    const handleInputChange = (field, value) => { setFormData(prev => ({ ...prev, [field]: value })); setIsChanged(true); };
 
     const handleExperienceChange = (i, field, value) => {
-        const next = [...formData.experience];
+        const next = [...formData.experiences];
         next[i][field] = value;
-        setFormData(prev => ({ ...prev, experience: next }));
+        setFormData(prev => ({ ...prev, experiences: next }));
+        setIsChanged(true);
+    };
+
+    const handleProjectChange = (i, field, value) => {
+        const next = [...formData.projects];
+        next[i][field] = value;
+        setFormData(prev => ({ ...prev, projects: next }));
+        setIsChanged(true);
+    };
+
+    const handleProjectTechChange = (i, value) => {
+        const next = [...formData.projects];
+        next[i].technologies = value.split(',').map(s => s.trim());
+        setFormData(prev => ({ ...prev, projects: next }));
+        setIsChanged(true);
     };
 
     const handleEducationChange = (i, field, value) => {
         const next = [...formData.education];
         next[i][field] = value;
         setFormData(prev => ({ ...prev, education: next }));
+        setIsChanged(true);
     };
 
-    const handleSkillChange = (i, value) => {
+    const handleSkillCategoryChange = (i, value) => {
         const next = [...formData.skills];
-        next[i] = value;
+        next[i].category = value;
         setFormData(prev => ({ ...prev, skills: next }));
+        setIsChanged(true);
     };
 
-    const addExperience = () => setFormData(prev => ({ ...prev, experience: [...prev.experience, { company: '', position: '', duration: '', description: '' }] }));
-    const removeExperience = (i) => setFormData(prev => ({ ...prev, experience: prev.experience.filter((_, idx) => idx !== i) }));
+    const handleSkillItemsChange = (i, value) => {
+        const next = [...formData.skills];
+        next[i].items = value.split(',').map(s => s.trim());
+        setFormData(prev => ({ ...prev, skills: next }));
+        setIsChanged(true);
+    };
 
-    const addEducation = () => setFormData(prev => ({ ...prev, education: [...prev.education, { school: '', degree: '', year: '' }] }));
-    const removeEducation = (i) => setFormData(prev => ({ ...prev, education: prev.education.filter((_, idx) => idx !== i) }));
+    // Array Item Add/Remove Handlers
+    const addExperience = () => { setFormData(prev => ({ ...prev, experiences: [...prev.experiences, { company: '', position: '', startDate: '', endDate: '', current: false, description: '' }] })); setIsChanged(true); }
+    const removeExperience = (i) => { setFormData(prev => ({ ...prev, experiences: prev.experiences.filter((_, idx) => idx !== i) })); setIsChanged(true); }
 
-    const addSkill = () => setFormData(prev => ({ ...prev, skills: [...prev.skills, ''] }));
-    const removeSkill = (i) => setFormData(prev => ({ ...prev, skills: prev.skills.filter((_, idx) => idx !== i) }));
+    const addProject = () => { setFormData(prev => ({ ...prev, projects: [...prev.projects, { name: '', description: '', technologies: [], link: '' }] })); setIsChanged(true); }
+    const removeProject = (i) => { setFormData(prev => ({ ...prev, projects: prev.projects.filter((_, idx) => idx !== i) })); setIsChanged(true); }
+
+    const addEducation = () => { setFormData(prev => ({ ...prev, education: [...prev.education, { institution: '', degree: '', field: '', startDate: '', endDate: '', gpa: '' }] })); setIsChanged(true); }
+    const removeEducation = (i) => { setFormData(prev => ({ ...prev, education: prev.education.filter((_, idx) => idx !== i) })); setIsChanged(true); }
+
+    const addSkillGroup = () => { setFormData(prev => ({ ...prev, skills: [...prev.skills, { category: '', items: [] }] })); setIsChanged(true); }
+    const removeSkillGroup = (i) => { setFormData(prev => ({ ...prev, skills: prev.skills.filter((_, idx) => idx !== i) })); setIsChanged(true); }
 
     const downloadPDF = async () => {
         const element = document.getElementById("resume-preview");
@@ -158,8 +223,8 @@ const ResumeBuilder = () => {
                             <FileText className="text-white w-5 h-5" />
                         </div>
                         <div>
-                            <h1 className="text-lg font-bold text-white tracking-tight">Resume Builder</h1>
-                            <p className="text-[10px] font-medium text-indigo-300/80 uppercase tracking-widest mt-0.5">A4 · PDF Export Ready</p>
+                            <h1 className="text-3xl font-bold text-white tracking-tight">Resume Builder</h1>
+                            <p className="text-shadow-sm font-medium text-indigo-300/80 uppercase tracking-widest mt-0.5">A4 · PDF Export Ready</p>
                         </div>
                     </div>
 
@@ -184,12 +249,20 @@ const ResumeBuilder = () => {
                         ))}
                     </div>
 
-                    <button
-                        onClick={downloadPDF}
-                        className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-900 px-5 py-2.5 rounded-xl font-bold text-xs transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] shadow-lg"
-                    >
-                        <Download size={16} /> Export PDF
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={downloadPDF}
+                            className="flex items-center gap-2 bg-blue-500/90 hover:bg-blue-700 text-gray-100 px-5 py-2.5 rounded-xl font-bold text-xs transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] shadow-lg"
+                        >
+                            <Download size={16} /> Export
+                        </button>
+                        <button
+                            onClick={() => SaveResume({ resumeData, isChanged, setSaveStatus })}
+                            className="flex items-center gap-2 bg-green-300/90 hover:bg-green-500 text-gray-900 px-5 py-2.5 rounded-xl font-bold text-xs transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] shadow-lg"
+                        >
+                            <Save size={16} /> {saveStatus}
+                        </button>
+                    </div>
                 </div>
 
                 {/* ── Main Workspace Panels ── */}
@@ -245,14 +318,16 @@ const ResumeBuilder = () => {
                             </div>
 
                             <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-10 custom-scrollbar">
-                                {/* Personal */}
+                                {/* Personal Details */}
                                 <section>
                                     <SectionHeader icon={FileText} label="Personal Details" />
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                                        <InputGroup label="Full Name" placeholder="e.g. Jane Doe" value={formData.fullName} onChange={e => handleInputChange('fullName', e.target.value)} />
-                                        <InputGroup label="Location" placeholder="e.g. San Francisco, CA" value={formData.location} onChange={e => handleInputChange('location', e.target.value)} />
-                                        <InputGroup label="Email" placeholder="jane@example.com" type="email" value={formData.email} onChange={e => handleInputChange('email', e.target.value)} />
-                                        <InputGroup label="Phone" placeholder="+1 (555) 000-0000" value={formData.phone} onChange={e => handleInputChange('phone', e.target.value)} />
+                                        <InputGroup label="Full Name" placeholder="e.g. Jane Doe" value={formData.personalInfo.fullName} onChange={e => handlePersonalInfoChange('fullName', e.target.value)} />
+                                        <InputGroup label="Location" placeholder="e.g. San Francisco, CA" value={formData.personalInfo.location} onChange={e => handlePersonalInfoChange('location', e.target.value)} />
+                                        <InputGroup label="Email" placeholder="jane@example.com" type="email" value={formData.personalInfo.email} onChange={e => handlePersonalInfoChange('email', e.target.value)} />
+                                        <InputGroup label="Phone" placeholder="+1 (555) 000-0000" value={formData.personalInfo.phone} onChange={e => handlePersonalInfoChange('phone', e.target.value)} />
+                                        <InputGroup label="LinkedIn URL" placeholder="linkedin.com/in/jane" value={formData.personalInfo.linkedIn} onChange={e => handlePersonalInfoChange('linkedIn', e.target.value)} />
+                                        <InputGroup label="Portfolio URL" placeholder="janedoe.com" value={formData.personalInfo.portfolio} onChange={e => handlePersonalInfoChange('portfolio', e.target.value)} />
                                     </div>
                                     <InputGroup label="Professional Summary" as="textarea" placeholder="Briefly describe your expertise and career goals..." value={formData.summary} onChange={e => handleInputChange('summary', e.target.value)} />
                                 </section>
@@ -263,17 +338,47 @@ const ResumeBuilder = () => {
                                 <section>
                                     <SectionHeader icon={Briefcase} label="Work Experience" onAdd={addExperience} />
                                     <div className="space-y-4">
-                                        {formData.experience.map((exp, i) => (
+                                        {formData.experiences.map((exp, i) => (
                                             <div key={i} className="relative bg-white/2 border border-white/5 hover:border-white/2 p-5 rounded-2xl space-y-4 group/card transition-all duration-300">
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                     <InputGroup label="Position" placeholder="e.g. Senior Frontend Engineer" value={exp.position} onChange={e => handleExperienceChange(i, 'position', e.target.value)} />
                                                     <InputGroup label="Company" placeholder="e.g. Acme Corp" value={exp.company} onChange={e => handleExperienceChange(i, 'company', e.target.value)} />
                                                 </div>
-                                                <InputGroup label="Duration" placeholder="e.g. Mar 2020 – Present" value={exp.duration} onChange={e => handleExperienceChange(i, 'duration', e.target.value)} />
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    <InputGroup label="Start Date" placeholder="e.g. 2021-07" type="month" value={exp.startDate} onChange={e => handleExperienceChange(i, 'startDate', e.target.value)} />
+                                                    <InputGroup label="End Date" placeholder="e.g. 2023-06 (Leave blank if present)" type="month" value={exp.endDate} onChange={e => handleExperienceChange(i, 'endDate', e.target.value)} />
+                                                </div>
+
                                                 <InputGroup label="Description" as="textarea" placeholder="Highlight your key responsibilities and achievements..." value={exp.description} onChange={e => handleExperienceChange(i, 'description', e.target.value)} />
 
                                                 <button
                                                     onClick={() => removeExperience(i)}
+                                                    className="absolute -top-3 -right-3 w-8 h-8 bg-neutral-800 border border-neutral-700 hover:bg-red-500 hover:border-red-400 text-gray-400 hover:text-white rounded-full flex items-center justify-center opacity-0 scale-90 group-hover/card:opacity-100 group-hover/card:scale-100 transition-all duration-300 shadow-xl"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+
+                                <hr className="border-white/5" />
+
+                                {/* Projects */}
+                                <section>
+                                    <SectionHeader icon={FolderGit2} label="Projects" onAdd={addProject} />
+                                    <div className="space-y-4">
+                                        {formData.projects.map((proj, i) => (
+                                            <div key={i} className="relative bg-white/2 border border-white/5 hover:border-white/2 p-5 rounded-2xl space-y-4 group/card transition-all duration-300">
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                    <InputGroup label="Project Name" placeholder="e.g. E-Commerce Platform" value={proj.name} onChange={e => handleProjectChange(i, 'name', e.target.value)} />
+                                                    <InputGroup label="Project Link" placeholder="e.g. github.com/username/project" value={proj.link} onChange={e => handleProjectChange(i, 'link', e.target.value)} />
+                                                </div>
+                                                <InputGroup label="Technologies (Comma separated)" placeholder="React, Node.js, MongoDB" value={proj.technologies?.join(', ')} onChange={e => handleProjectTechChange(i, e.target.value)} />
+                                                <InputGroup label="Description" as="textarea" placeholder="What did you build and what problems did it solve?" value={proj.description} onChange={e => handleProjectChange(i, 'description', e.target.value)} />
+
+                                                <button
+                                                    onClick={() => removeProject(i)}
                                                     className="absolute -top-3 -right-3 w-8 h-8 bg-neutral-800 border border-neutral-700 hover:bg-red-500 hover:border-red-400 text-gray-400 hover:text-white rounded-full flex items-center justify-center opacity-0 scale-90 group-hover/card:opacity-100 group-hover/card:scale-100 transition-all duration-300 shadow-xl"
                                                 >
                                                     <Trash2 size={14} />
@@ -291,10 +396,15 @@ const ResumeBuilder = () => {
                                     <div className="space-y-4">
                                         {formData.education.map((edu, i) => (
                                             <div key={i} className="relative bg-white/2 border border-white/5 hover:border-white/2 p-5 rounded-2xl space-y-4 group/card transition-all duration-300">
-                                                <InputGroup label="Degree & Field" placeholder="e.g. B.S. in Computer Science" value={edu.degree} onChange={e => handleEducationChange(i, 'degree', e.target.value)} />
+                                                <InputGroup label="Institution / University" placeholder="e.g. Stanford University" value={edu.institution} onChange={e => handleEducationChange(i, 'institution', e.target.value)} />
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                                    <InputGroup label="Degree" placeholder="e.g. B.S." value={edu.degree} onChange={e => handleEducationChange(i, 'degree', e.target.value)} />
+                                                    <InputGroup label="Field of Study" placeholder="e.g. Computer Science" value={edu.field} onChange={e => handleEducationChange(i, 'field', e.target.value)} />
+                                                    <InputGroup label="GPA / Score" placeholder="e.g. 3.8/4.0" value={edu.gpa} onChange={e => handleEducationChange(i, 'gpa', e.target.value)} />
+                                                </div>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                    <InputGroup label="School / University" placeholder="e.g. Stanford University" value={edu.school} onChange={e => handleEducationChange(i, 'school', e.target.value)} />
-                                                    <InputGroup label="Graduation Year" placeholder="e.g. 2024" value={edu.year} onChange={e => handleEducationChange(i, 'year', e.target.value)} />
+                                                    <InputGroup label="Start Date" placeholder="2018-07" type="month" value={edu.startDate} onChange={e => handleEducationChange(i, 'startDate', e.target.value)} />
+                                                    <InputGroup label="End Date" placeholder="2022-05" type="month" value={edu.endDate} onChange={e => handleEducationChange(i, 'endDate', e.target.value)} />
                                                 </div>
 
                                                 <button
@@ -312,20 +422,21 @@ const ResumeBuilder = () => {
 
                                 {/* Skills */}
                                 <section>
-                                    <SectionHeader icon={Code} label="Skills & Technologies" onAdd={addSkill} />
-                                    <div className="flex flex-wrap gap-3">
-                                        {formData.skills.map((skill, i) => (
-                                            <div key={i} className="group/skill flex items-center gap-2 bg-white/3 border border-white/10 hover:border-indigo-500/50 hover:bg-white/6 pl-4 pr-1.5 py-2 rounded-xl transition-all duration-300 shadow-sm">
-                                                <input
-                                                    type="text"
-                                                    value={skill}
-                                                    placeholder="Add skill..."
-                                                    onChange={e => handleSkillChange(i, e.target.value)}
-                                                    className="bg-transparent text-sm font-medium text-white outline-none w-24 placeholder-gray-600"
-                                                />
+                                    <SectionHeader icon={Wrench} label="Skills & Technologies" onAdd={addSkillGroup} />
+                                    <div className="space-y-4">
+                                        {formData.skills.map((skillGroup, i) => (
+                                            <div key={i} className="relative bg-white/2 border border-white/5 hover:border-white/2 p-5 rounded-2xl space-y-4 group/card transition-all duration-300">
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                    <div className="md:col-span-1">
+                                                        <InputGroup label="Category" placeholder="e.g. Frameworks" value={skillGroup.category} onChange={e => handleSkillCategoryChange(i, e.target.value)} />
+                                                    </div>
+                                                    <div className="md:col-span-2">
+                                                        <InputGroup label="Skills (Comma separated)" placeholder="React, Angular, Vue" value={skillGroup.items?.join(', ')} onChange={e => handleSkillItemsChange(i, e.target.value)} />
+                                                    </div>
+                                                </div>
                                                 <button
-                                                    onClick={() => removeSkill(i)}
-                                                    className="text-gray-500 hover:bg-red-500/20 hover:text-red-400 p-1.5 rounded-lg transition-colors opacity-0 scale-75 group-hover/skill:opacity-100 group-hover/skill:scale-100"
+                                                    onClick={() => removeSkillGroup(i)}
+                                                    className="absolute -top-3 -right-3 w-8 h-8 bg-neutral-800 border border-neutral-700 hover:bg-red-500 hover:border-red-400 text-gray-400 hover:text-white rounded-full flex items-center justify-center opacity-0 scale-90 group-hover/card:opacity-100 group-hover/card:scale-100 transition-all duration-300 shadow-xl"
                                                 >
                                                     <Trash2 size={14} />
                                                 </button>

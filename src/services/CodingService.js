@@ -1,7 +1,7 @@
 import UserService from "./UserService";
 
 const API_BASE_URL = "https://api.interviewmate.site/api/v1";
-// const API_BASE_URL = "http://localhost:80/api/v1";
+// const API_BASE_URL = "http://localhost/api/v1";
 
 const getHeaders = () => ({
   "Content-Type": "application/json",
@@ -12,6 +12,7 @@ const problemList = async (filters) => {
   const params = new URLSearchParams();
   params.append("page", String(filters.page));
   params.append("size", String(filters.size));
+  
   if (filters.search) params.append("search", filters.search);
   if (filters.difficulty) params.append("difficulty", filters.difficulty);
   if (filters.tag) params.append("tag", filters.tag);
@@ -119,83 +120,4 @@ const getAllSubmissions = async () => {
   return response.json();
 };
 
-
-const addProblem = async (data) => {
-  const response = await fetch(`${API_BASE_URL}/coding/problems`, {
-    method: "POST",
-    headers: getHeaders(),
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
-  return response.json();
-};
-
-// ─── Add problems in bulk ───
-const addProblemsBulk = async (data) => {
-  const response = await fetch(`${API_BASE_URL}/coding/problems/bulk`, {
-    method: "POST",
-    headers: getHeaders(),
-    body: JSON.stringify(data),
-  });
-  if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
-  return response.json();
-};
-
-// ─── Delete a problem ───
-const deleteProblem = async (id) => {
-  const response = await fetch(`${API_BASE_URL}/coding/problems/${id}`, {
-    method: "DELETE",
-    headers: getHeaders(),
-  });
-  if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
-  return response.ok;
-};
-
-// ─── Get test cases for a problem ───
-const getTestCases = async (problemId) => {
-  const response = await fetch(
-    `${API_BASE_URL}/coding/problems/${problemId}/test-cases`,
-    { method: "GET", headers: getHeaders() }
-  );
-  if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
-  return response.json();
-};
-
-// ─── Add test cases in bulk ───
-const addTestCasesBulk = async (problemId, data) => {
-  const response = await fetch(
-    `${API_BASE_URL}/coding/problems/${problemId}/test-cases/bulk`,
-    {
-      method: "POST",
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    }
-  );
-  if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
-  return response.json();
-};
-
-// ─── Update a single test case ───
-const updateTestCase = async (testCaseId, data) => {
-  const response = await fetch(
-    `${API_BASE_URL}/coding/test-cases/${testCaseId}`,
-    {
-      method: "PUT",
-      headers: getHeaders(),
-      body: JSON.stringify(data),
-    }
-  );
-  if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
-  return response.json();
-};
-
-// ─── Get submission result for a problem ───
-const getSubmissionResult = async (problemId) => {
-  const response = await fetch(
-    `${API_BASE_URL}/coding/submissions/result/${problemId}`,
-    { method: "GET", headers: getHeaders() }
-  );
-  if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
-  return response.json();
-};
-export { problemList, getProblem, runCodeService, submitCode, getAllSubmissions, addProblem, addProblemsBulk, deleteProblem, getTestCases, addTestCasesBulk, updateTestCase, getSubmissionResult };
+export { problemList, getProblem, runCodeService, submitCode, getAllSubmissions };

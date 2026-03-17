@@ -1,7 +1,6 @@
 import UserService from "./UserService";
 
-const API_URL = "http://api.interviewmate.site/api/v1";
-// const API_URL = "http://localhost/api/v1";
+const API_URL = "http://localhost/api/v1";
 const allowedMime = ['application/pdf'];
 const allowedExtensions = ['.doc', '.docx'];
 
@@ -54,4 +53,70 @@ async function analyzeFile(file, jobDescription) {
     return data;
 }
 
-export default { validateFile, analyzeFile };
+async function analyzeById(resumeId, jobDescription) {
+    console.log('call by id');
+
+    if (!resumeId) throw new Error("Resume ID is required");
+    if (!jobDescription || !jobDescription.trim()) {
+        throw new Error("Job description is required");
+    }
+
+    const bodyData = {
+        resumeId: resumeId,
+        jobDescription: jobDescription
+    };
+
+    const token = UserService.getToken?.() || null;
+
+    const response = await fetch(`${API_URL}/resume/analyze-by-id`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` })
+        },
+        body: JSON.stringify(bodyData)
+    });
+
+    if (!response.ok) {
+        let message = "Analysis failed";
+        try {
+            const errJson = await response.json();
+            message = errJson.message || JSON.stringify(errJson);
+        } catch {
+            try { message = await response.text(); } catch {}
+        }
+        throw new Error(message || "Analysis failed");
+    }
+
+    const data = await response.json();
+    return data;
+}
+
+async function saveResumeData(params) {
+    const token = UserService.getToken() || null;
+
+    const response = await fetch(`${API_URL}/resume/save`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` })
+        },
+        body: JSON.stringify(params)
+    });
+
+    if (!response.ok) {
+        let message = "Failed to save";
+        try {
+            const errJson = await response.json();
+            message = errJson.message || JSON.stringify(errJson);
+        } catch {
+            try { message = await response.text(); } catch {}
+        }
+        throw new Error(message || "Failed to save");
+    }
+
+    const data = await response.json();
+    return data
+}
+
+export default { validateFile, analyzeFile, saveResumeData, analyzeById };

@@ -27,7 +27,7 @@ function CommandCenter() {
             description: 'Boost confidence with smart interview practice.',
             color: '#a855f7',
             shadow: 'shadow-purple-500/20',
-            page: '/interview-system-check',
+            page: '/interview-room',
             icon: <Bot size={48} />
         },
         {
@@ -52,12 +52,12 @@ function CommandCenter() {
         },
         {
             id: 5,
-            title: 'RESUME BASED JOB MATCHING (COMING SOON)',
+            title: 'RESUME BASED JOB MATCHING',
             subtitle: 'CAREER RECOMMENDATION',
             description: 'Connects your resume to careers.',
             color: '#f59e0b',
             shadow: 'shadow-amber-500/20',
-            page: '/xxxx',
+            page: '/resume-based-job-matching',
             icon: <Briefcase size={48} />
         }
     ];
@@ -108,9 +108,9 @@ function CommandCenter() {
         <>
             <Navbar MainButtonText="Profile" MainButtonRoute="/profile" SubButtonText='Home' SubButtonRoute='/' />
             <div className="min-h-screen bg-neutral-950 flex items-center justify-center p-4 pt-20 overflow-hidden relative selection:bg-white/20">
-                <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-indigo-600/20 rounded-full blur-[100px]" style={{ willChange: "transform" }} />
-                <div className="absolute bottom-[10%] right-[-5%] w-150 h-150 bg-cyan-600/10 rounded-full blur-[100px]" style={{ willChange: "transform" }} />
-                <div className="absolute top-1/4 right-[-12%] w-100 h-175 bg-indigo-500/10 rounded-full blur-[130px]" style={{ willChange: "transform" }} />
+                <div className="absolute top-[5%] left-[-5%] w-125 h-125 bg-indigo-900/20 rounded-full blur-[100px]" style={{ willChange: "transform" }} />
+                <div className="absolute bottom-[1%] right-[15%] w-150 h-150 bg-cyan-600/10 rounded-full blur-[100px]" style={{ willChange: "transform" }} />
+                <div className="absolute top-[3%] right-[5%] w-100 h-175 bg-indigo-500/10 rounded-full blur-[130px]" style={{ willChange: "transform" }} />
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-md h-112 bg-purple-600/10 rounded-full blur-[140px]" style={{ willChange: "transform" }} />
 
                 <div

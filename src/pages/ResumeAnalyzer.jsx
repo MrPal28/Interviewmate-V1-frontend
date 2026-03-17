@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useRef } from 'react';
-import { Upload, FileText, Sparkles, TrendingUp, AlertCircle, CheckCircle, Target, Zap, ChevronRight, Activity, MousePointer2 } from 'lucide-react';
+import { Upload, FileText, Sparkles, TrendingUp, AlertCircle, CheckCircle, Target, Zap, Activity, MousePointer2, Check } from 'lucide-react';
 import ResumeService from '../services/ResumeService';
 import Navbar from '../layout/NavBar';
 
@@ -9,6 +9,8 @@ const ResumeAnalyzer = () => {
   const [jobDescription, setJobDescription] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisData, setAnalysisData] = useState(null);
+  const [isFromUs, setIsFromUs] = useState(null); // null, true, or false
+  const [resumeFound, setResumeFound] = useState(true);
   const [streamedData, setStreamedData] = useState({
     score: 0,
     atsCompatibility: 0,
@@ -94,7 +96,7 @@ const ResumeAnalyzer = () => {
     setError('');
   };
 
-  const handleAnalyze = async () => {
+  const handleAnalyzeWithFile = async () => {
     if (!file || !jobDescription.trim()) {
       setError('Please upload a resume and enter a job description');
       return;
@@ -115,6 +117,29 @@ const ResumeAnalyzer = () => {
     }
   };
 
+  const handleAnalyzeWithResumeId = async () => {
+    if (!jobDescription.trim()) {
+      setError('Please upload a resume and enter a job description');
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setError('');
+    setAnalysisData(null);
+    setStreamedData({ score: 0, atsCompatibility: 0, strengths: [], improvements: [], keywords: [], suggestions: [] });
+
+    try {
+      const resumeId = localStorage.getItem('resumeid');
+      const data = await ResumeService.analyzeById(resumeId, jobDescription);
+      setAnalysisData(data);
+    } catch (err) {
+      console.error('Resume analysis error:', err);
+      setError(typeof err === 'string' ? err : err.message || 'Failed to analyze resume. Please try again.');
+      setIsAnalyzing(false);
+    }
+  };
+
+
   // --- HELPERS ---
   const getScoreColor = (score) => {
     if (score >= 70) return 'text-emerald-400';
@@ -134,245 +159,373 @@ const ResumeAnalyzer = () => {
   return (
     <>
       <Navbar MainButtonRoute='/command-center' MainButtonText='Back' />
-      <div className="h-screen pt-29 bg-neutral-950 text-slate-200 font-sans overflow-hidden flex flex-col lg:flex-row relative selection:bg-cyan-500/30 selection:text-cyan-100">
-        <div className="fixed inset-0 z-0 pointer-events-none">
-          <div className="absolute inset-0 bg-cyan-900/10 bg-size[24px_24px]"></div>
-          <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-blue-600/20 blur-[100px] rounded-full mix-blend-screen"></div>
-          <div className="absolute bottom-[10%] right-[-5%] w-100 h-100 bg-teal-600/10 blur-[100px] rounded-full mix-blend-screen"></div>
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans flex flex-col lg:flex-row relative">
+
+        {/* ── Background atmosphere ── */}
+        <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+          <div
+            className="absolute inset-0 opacity-40"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, rgb(63 63 70 / 0.6) 1px, transparent 0)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+          <div className="absolute top-[5%] left-[-5%] w-125 h-125 bg-indigo-900/20 rounded-full blur-[100px] pointer-events-none" style={{ willChange: "transform" }} />
+          <div className="absolute bottom-[1%] right-[15%] w-150 h-150 bg-cyan-600/10 rounded-full blur-[100px] pointer-events-none" style={{ willChange: "transform" }} />
+          <div className="absolute top-[3%] right-[5%] w-100 h-175 bg-indigo-500/10 rounded-full blur-[130px] pointer-events-none" style={{ willChange: "transform" }} />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-md h-112 bg-purple-600/10 rounded-full blur-[140px] pointer-events-none" style={{ willChange: "transform" }} />
+
         </div>
 
-        <div className="lg:w-md shrink-0 h-full bg-slate-900/20 backdrop-blur-xl border-r border-slate-800 p-6 flex flex-col z-10 shadow-2xl">
-          {/* Header Logo Area */}
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-linear-to-br from-cyan-500 to-indigo-600 rounded-lg shadow-lg shadow-cyan-500/20">
-                <Sparkles className="w-6 h-6 text-white" />
+        <aside className="w-full pt-20 lg:w-80 xl:w-96 shrink-0 lg:h-screen lg:sticky lg:top-0 bg-blue-900/15 backdrop-blur-xl border-b lg:border-b-0 lg:border-r border-zinc-800/80 flex flex-col z-10">
+
+          {/* Header */}
+          <div className="px-6 py-5 border-b border-zinc-800/80">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+                <Sparkles className="w-5 h-5 text-zinc-950" />
               </div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Resume <span className="text-cyan-400">Analyzer</span></h1>
-            </div>
-            <p className="text-slate-500 text-sm">Optimize your profile for the perfect role.</p>
-          </div>
-
-          {/* Input Controls Container - Flex Grow to fill space */}
-          <div className="flex-1 flex flex-col gap-6 overflow-y-auto custom-scrollbar pr-2">
-
-            {/* File Upload */}
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center">
-                <Upload className="w-4 h-4 mr-2 text-cyan-500" /> Upload Resume
-              </h2>
-              <input type="file" ref={fileInputRef} onChange={handleFileChange} accept=".pdf,.doc,.docx" className="hidden" />
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className={`w-full group relative border border-dashed rounded-xl p-6 transition-all duration-300 
-                        ${file ? 'border-cyan-500/50 bg-cyan-900/10' : 'border-slate-700 bg-slate-900/50 hover:bg-slate-800 hover:border-slate-500'}`}
-              >
-                <div className="flex flex-col items-center justify-center">
-                  <div className={`p-3 rounded-full mb-3 transition-colors ${file ? 'bg-cyan-500/20 text-cyan-400' : 'bg-slate-800 text-slate-500 group-hover:bg-slate-700'}`}>
-                    <FileText className="w-6 h-6" />
-                  </div>
-                  <p className={`text-sm font-medium truncate max-w-64 ${file ? 'text-cyan-100' : 'text-slate-400'}`}>
-                    {file ? file.name : 'Click to browse or drop file'}
-                  </p>
-                  {!file && <p className="text-xs text-slate-600 mt-1">PDF, DOC, DOCX</p>}
-                </div>
-              </button>
-            </div>
-
-            {/* Job Description - Flex Grow to fill remaining height */}
-            <div className="flex-1 flex flex-col min-h-50">
-              <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center mb-3">
-                <FileText className="w-4 h-4 mr-2 text-indigo-500" /> Job Context
-              </h2>
-              <div className="relative flex-1 group">
-                <textarea
-                  value={jobDescription}
-                  onChange={(e) => setJobDescription(e.target.value)}
-                  placeholder="Paste the job description here..."
-                  className="w-full h-70 p-4 bg-slate-950/50 border border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-slate-300 placeholder-slate-600 resize-none transition-all outline-none text-sm leading-relaxed"
-                />
-                <div className="absolute bottom-4 right-4 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="text-[10px] text-slate-500 bg-slate-900 border border-slate-700 px-2 py-1 rounded-md">
-                    Markdown Supported
-                  </span>
-                </div>
+              <div>
+                <h1 className="text-2xl font-bold text-zinc-100 leading-tight tracking-tight">
+                  Resume <span className="text-indigo-400">Analyzer</span>
+                </h1>
+                <p className="text-xs text-zinc-500">AI-powered gap analysis</p>
               </div>
             </div>
           </div>
 
-          {/* Action Area (Fixed at bottom) */}
-          <div className="mt-6 pb-10 border-t border-slate-800">
-            {error && (
-              <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-xs flex items-center">
-                <AlertCircle className="w-4 h-4 mr-2 shrink-0" />
-                {error}
+          {/* Scrollable Controls */}
+          <div className="flex-1 flex flex-col gap-5 p-6 overflow-y-auto">
+
+            {/* ── Source Selection Question ── */}
+            <div className="flex flex-col gap-3">
+              <p className="text-xl font-semibold text-zinc-300">
+                Did you build your resume from us?
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setIsFromUs(true);
+                    const id = localStorage.getItem('resumeid');
+                    setResumeFound(!!id); // Set to true if exists, false if null
+                  }}
+                  className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-200 border ${isFromUs === true
+                    ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-400'
+                    : 'bg-zinc-800/30 border-zinc-700/80 text-zinc-400 hover:bg-zinc-800/60'
+                    }`}
+                >
+                  Yes
+                </button>
+                <button
+                  onClick={() => {
+                    setIsFromUs(false);
+                    setResumeFound(true); // Reset to hide any previous errors
+                  }}
+                  className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-200 border ${isFromUs === false
+                    ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-400'
+                    : 'bg-zinc-800/30 border-zinc-700/80 text-zinc-400 hover:bg-zinc-800/60'
+                    }`}
+                >
+                  No
+                </button>
+              </div>
+            </div>
+
+            {/* ── Success State: Resume Found ── */}
+            {isFromUs === true && resumeFound && (
+              <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
+                  <Check className="w-4 h-4 text-emerald-400" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-emerald-400">Resume Found!</p>
+                  <p className="text-xs text-emerald-500/80">We'll use your saved profile for this.</p>
+                </div>
               </div>
             )}
-            <button
-              onClick={handleAnalyze}
-              disabled={isAnalyzing || !file || !jobDescription.trim()}
-              className="w-full py-4 bg-linear-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white rounded-xl font-bold shadow-lg shadow-cyan-900/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center relative overflow-hidden group"
-            >
-              <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-              <span className="relative flex items-center">
-                {isAnalyzing ? (
-                  <><Zap className="w-5 h-5 mr-2 animate-pulse text-yellow-300" /> Analyzing...</>
-                ) : (
-                  <><MousePointer2 className="w-5 h-5 mr-2" /> Start Analysis</>
+
+            {/* ── Conditional File Upload (Shows if "No" OR if "Yes" but no ID found) ── */}
+            {((isFromUs === false) || (isFromUs === true && !resumeFound)) && (
+              <div className="animate-in fade-in slide-in-from-top-2 duration-300 space-y-3">
+
+                {/* Error Message for Missing Resume */}
+                {isFromUs === true && !resumeFound && (
+                  <div className="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-xs text-red-400 font-medium text-center">
+                    Sorry, we couldn't find your saved resume. Please upload it below.
+                  </div>
                 )}
-              </span>
-            </button>
-          </div>
-        </div>
 
-        <div className="flex-1 h-full relative overflow-hidden">
-          {/* Scrollable Content Container */}
-          <div className="h-full overflow-y-auto custom-scrollbar p-6 lg:p-10 scroll-smooth">
-            <div className="max-w-5xl mx-auto space-y-8 pb-10">
-
-              {/* Empty State / Welcome Screen */}
-              {(!isAnalyzing && !analysisData) && (
-                <div className="h-full min-h-[60vh] flex flex-col items-center justify-center text-center">
-                  <div className="w-24 h-24 bg-slate-900 rounded-full flex items-center justify-center mb-8 border border-slate-800 shadow-[0_0_50px_rgba(79,70,229,0.1)]">
-                    <TrendingUp className="w-10 h-10 text-slate-600" />
-                  </div>
-                  <h2 className="text-3xl font-bold text-white mb-4">Ready to Optimize</h2>
-                  <p className="text-slate-400 max-w-md text-lg leading-relaxed">
-                    Upload your resume on the left panel and provide the job details to receive a comprehensive AI gap analysis.
+                <div>
+                  <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-2.5 flex items-center gap-1.5">
+                    <Upload className="w-3 h-3" /> Resume File
                   </p>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept=".pdf,.doc,.docx"
+                    className="hidden"
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className={`w-full text-left border-2 border-dashed rounded-xl p-4 transition-all duration-200
+                ${file
+                        ? 'border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/8'
+                        : 'border-zinc-700/80 bg-zinc-800/30 hover:bg-zinc-800/60 hover:border-zinc-600'
+                      }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors
+                  ${file ? 'bg-amber-500/15' : 'bg-zinc-800'}`}
+                      >
+                        <FileText className={`w-5 h-5 ${file ? 'text-amber-400' : 'text-zinc-500'}`} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className={`text-sm font-medium truncate ${file ? 'text-zinc-100' : 'text-zinc-400'}`}>
+                          {file ? file.name : 'Click to browse'}
+                        </p>
+                        <p className="text-xs text-zinc-600 mt-0.5">PDF · DOC · DOCX</p>
+                      </div>
+                    </div>
+                  </button>
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Analysis Dashboard */}
-              {(isAnalyzing || analysisData) && (
-                <div className="animate-fadeIn space-y-8">
-
-                  {/* Top Row: Scores */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Overall Score Card */}
-                    <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl p-6 border border-slate-800 shadow-xl flex flex-col justify-between h-48">
-                      <div className="flex justify-between items-start">
-                        <div className="flex flex-col">
-                          <span className="text-slate-400 text-xs font-bold uppercase tracking-widest">Match Score</span>
-                          <h3 className="text-white font-medium mt-1">Relevance</h3>
-                        </div>
-                        <div className="p-2 bg-emerald-500/10 rounded-lg">
-                          <Target className="w-5 h-5 text-emerald-400" />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex items-baseline gap-2 mb-2">
-                          <span className={`text-5xl font-black ${getScoreColor(streamedData.score)}`}>{streamedData.score}</span>
-                          <span className="text-slate-600 font-medium">/ 100</span>
-                        </div>
-                        <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                          <div className="h-full bg-linear-to-r from-emerald-500 to-cyan-500 transition-all duration-1000" style={{ width: `${streamedData.score}%` }} />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* ATS Score Card */}
-                    <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl p-6 border border-slate-800 shadow-xl flex flex-col justify-between h-48">
-                      <div className="flex justify-between items-start">
-                        <div className="flex flex-col">
-                          <span className="text-slate-400 text-xs font-bold uppercase tracking-widest">ATS Parsability</span>
-                          <h3 className="text-white font-medium mt-1">System Check</h3>
-                        </div>
-                        <div className="p-2 bg-purple-500/10 rounded-lg">
-                          <Activity className="w-5 h-5 text-purple-400" />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex items-baseline gap-2 mb-2">
-                          <span className={`text-5xl font-black ${getScoreColor(streamedData.atsCompatibility)}`}>{streamedData.atsCompatibility}</span>
-                          <span className="text-slate-600 font-medium">/ 100</span>
-                        </div>
-                        <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                          <div className="h-full bg-linear-to-r from-purple-500 to-indigo-500 transition-all duration-1000" style={{ width: `${streamedData.atsCompatibility}%` }} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Middle Row: Strengths & Weaknesses */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Strengths */}
-                    <div className="bg-slate-900/40 backdrop-blur-sm rounded-2xl border border-slate-800/60 overflow-hidden flex flex-col">
-                      <div className="p-5 border-b border-slate-800/60 bg-emerald-950/10 flex items-center gap-2">
-                        <CheckCircle className="w-5 h-5 text-emerald-500" />
-                        <h3 className="font-bold text-slate-200">Key Strengths</h3>
-                      </div>
-                      <div className="p-5 space-y-3">
-                        {streamedData.strengths.length === 0 && isAnalyzing && <div className="text-slate-600 text-sm animate-pulse">Analyzing content...</div>}
-                        {streamedData.strengths.map((item, i) => (
-                          <div key={i} className="flex items-start gap-3 animate-slideIn" style={{ animationDelay: `${i * 0.1}s` }}>
-                            <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-                            <p className="text-sm text-slate-300 leading-relaxed">{item}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Improvements */}
-                    <div className="bg-slate-900/40 backdrop-blur-sm rounded-2xl border border-slate-800/60 overflow-hidden flex flex-col">
-                      <div className="p-5 border-b border-slate-800/60 bg-orange-950/10 flex items-center gap-2">
-                        <AlertCircle className="w-5 h-5 text-orange-500" />
-                        <h3 className="font-bold text-slate-200">Critical Improvements</h3>
-                      </div>
-                      <div className="p-5 space-y-3">
-                        {streamedData.improvements.length === 0 && isAnalyzing && <div className="text-slate-600 text-sm animate-pulse">Identifying gaps...</div>}
-                        {streamedData.improvements.map((item, i) => (
-                          <div key={i} className="flex items-start gap-3 animate-slideIn" style={{ animationDelay: `${i * 0.1}s` }}>
-                            <div className="w-1.5 h-1.5 bg-orange-500 rounded-full mt-2 shrink-0 shadow-[0_0_8px_rgba(249,115,22,0.8)]" />
-                            <p className="text-sm text-slate-300 leading-relaxed">{item}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Keyword Cloud */}
-                  {streamedData.keywords.length > 0 && (
-                    <div className="bg-slate-900/40 backdrop-blur-sm rounded-2xl border border-slate-800/60 p-6">
-                      <h3 className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-cyan-500" /> Keyword Matching
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {streamedData.keywords.map((word, i) => (
-                          <span key={i} className="px-3 py-1.5 bg-slate-800 border border-slate-700 text-indigo-300 text-sm rounded-lg animate-fadeIn hover:bg-indigo-500/20 hover:border-indigo-500/40 transition-colors cursor-default">
-                            {word}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Detailed Suggestions */}
-                  {streamedData.suggestions.length > 0 && (
-                    <div className="space-y-4">
-                      <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <Zap className="w-5 h-5 text-yellow-400" /> Actionable Recommendations
-                      </h3>
-                      <div className="grid gap-4">
-                        {streamedData.suggestions.map((sugg, i) => (
-                          <div key={i} className="group bg-slate-900/80 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 p-5 rounded-xl transition-all animate-slideIn">
-                            <div className="flex justify-between items-start mb-2">
-                              <h4 className="font-semibold text-slate-200 group-hover:text-cyan-300 transition-colors">{sugg.section}</h4>
-                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getPriorityColor(sugg.priority)}`}>
-                                {sugg.priority}
-                              </span>
-                            </div>
-                            <p className="text-slate-400 text-sm">{sugg.recommendation}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+            {/* ── Job Description (Always visible) ── */}
+            <div className="flex-1 flex flex-col">
+              <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-2.5 flex items-center gap-1.5">
+                <FileText className="w-3 h-3" /> Job Description
+              </p>
+              <textarea
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                placeholder="Paste the full job description here…"
+                className="flex-1 min-h-50 lg:min-h-0 w-full p-4 bg-zinc-800/50 border border-zinc-700/80 rounded-xl
+            focus:ring-1 focus:ring-amber-500/40 focus:border-amber-500/40
+            text-zinc-300 placeholder-zinc-600 resize-none
+            transition-all outline-none text-sm leading-relaxed custom-scrollbar"
+              />
             </div>
           </div>
-        </div>
+
+          {/* CTA — Pinned to bottom */}
+          <div className="p-6 border-t border-zinc-800/80 space-y-3">
+            {error && (
+              <div className="p-3 bg-red-500/8 border border-red-500/20 rounded-lg text-red-400 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              onClick={(isFromUs && resumeFound) ? handleAnalyzeWithResumeId : handleAnalyzeWithFile}
+              disabled={
+                isAnalyzing ||
+                !jobDescription.trim() ||
+                isFromUs === null ||
+                ((isFromUs && resumeFound) ? false : !file)
+              }
+              className="w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200
+                      bg-green-500 hover:bg-green-400 text-zinc-950 disabled:bg-zinc-800 disabled:text-zinc-600 disabled:cursor-not-allowed">
+              {isAnalyzing ? (
+                <>
+                  <Zap className="w-4 h-4 animate-pulse" />
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <MousePointer2 className="w-4 h-4" />
+                  Start Analysis
+                </>
+              )}
+            </button>
+          </div>
+        </aside>
+
+        <main className="flex-1 pt-16 relative z-0 overflow-y-auto">
+          <div className="p-5 sm:p-8 lg:p-10 max-w-8xl mx-auto pb-16">
+
+            {/* ── Empty / Welcome State ── */}
+            {!isAnalyzing && !analysisData && (
+              <div className="min-h-[65vh] flex flex-col items-center justify-center text-center py-16">
+                <div className="w-20 h-20 bg-zinc-900 border border-zinc-800 rounded-2xl flex items-center justify-center mb-6">
+                  <TrendingUp className="w-9 h-9 text-zinc-700" />
+                </div>
+                <h2 className="text-2xl font-bold text-zinc-100 mb-3">Ready to Optimize</h2>
+                <p className="text-zinc-500 max-w-sm leading-relaxed text-sm sm:text-base">
+                  Upload your resume and paste a job description on the left to receive a comprehensive AI gap analysis.
+                </p>
+              </div>
+            )}
+
+            {/* ── Analysis Dashboard ── */}
+            {(isAnalyzing || analysisData) && (
+              <div className="space-y-5 animate-fadeIn">
+
+                {/* Row 1: Score Cards */}
+                <div className="grid grid-cols-2 gap-4">
+
+                  {/* Match Score */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">Match Score</p>
+                        <p className="text-sm text-zinc-300 mt-0.5">Relevance</p>
+                      </div>
+                      <div className="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center shrink-0">
+                        <Target className="w-4 h-4 text-emerald-400" />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex items-baseline gap-1 mb-2.5">
+                        <span className={`text-4xl sm:text-5xl font-black tabular-nums ${getScoreColor(streamedData.score)}`}>
+                          {streamedData.score}
+                        </span>
+                        <span className="text-zinc-600 text-sm font-medium">/100</span>
+                      </div>
+                      <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 rounded-full transition-all duration-1000"
+                          style={{ width: `${streamedData.score}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ATS Score */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">ATS Score</p>
+                        <p className="text-sm text-zinc-300 mt-0.5">System Check</p>
+                      </div>
+                      <div className="w-8 h-8 bg-violet-500/10 rounded-lg flex items-center justify-center shrink-0">
+                        <Activity className="w-4 h-4 text-violet-400" />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex items-baseline gap-1 mb-2.5">
+                        <span className={`text-4xl sm:text-5xl font-black tabular-nums ${getScoreColor(streamedData.atsCompatibility)}`}>
+                          {streamedData.atsCompatibility}
+                        </span>
+                        <span className="text-zinc-600 text-sm font-medium">/100</span>
+                      </div>
+                      <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-violet-500 rounded-full transition-all duration-1000"
+                          style={{ width: `${streamedData.atsCompatibility}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 2: Strengths & Improvements */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                  {/* Strengths */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+                    <div className="px-5 py-4 border-b border-zinc-800 flex items-center gap-2.5">
+                      <div className="w-7 h-7 bg-emerald-500/10 rounded-lg flex items-center justify-center shrink-0">
+                        <CheckCircle className="w-4 h-4 text-emerald-400" />
+                      </div>
+                      <h3 className="font-semibold text-zinc-200 text-sm">Key Strengths</h3>
+                    </div>
+                    <div className="p-5 space-y-3">
+                      {streamedData.strengths.length === 0 && isAnalyzing && (
+                        <p className="text-zinc-600 text-sm animate-pulse">Analyzing content…</p>
+                      )}
+                      {streamedData.strengths.map((item, i) => (
+                        <div key={i} className="flex items-start gap-3 animate-slideIn" style={{ animationDelay: `${i * 0.08}s` }}>
+                          <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-1 shrink-0" />
+                          <p className="text-sm text-zinc-300 leading-relaxed">{item}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Improvements */}
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+                    <div className="px-5 py-4 border-b border-zinc-800 flex items-center gap-2.5">
+                      <div className="w-7 h-7 bg-amber-500/10 rounded-lg flex items-center justify-center shrink-0">
+                        <AlertCircle className="w-4 h-4 text-amber-400" />
+                      </div>
+                      <h3 className="font-semibold text-zinc-200 text-sm">Critical Improvements</h3>
+                    </div>
+                    <div className="p-5 space-y-3">
+                      {streamedData.improvements.length === 0 && isAnalyzing && (
+                        <p className="text-zinc-600 text-sm animate-pulse">Identifying gaps…</p>
+                      )}
+                      {streamedData.improvements.map((item, i) => (
+                        <div key={i} className="flex items-start gap-3 animate-slideIn" style={{ animationDelay: `${i * 0.08}s` }}>
+                          <span className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1 shrink-0" />
+                          <p className="text-sm text-zinc-300 leading-relaxed">{item}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 3: Keyword Cloud */}
+                {streamedData.keywords.length > 0 && (
+                  <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                      <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">Keyword Matching</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {streamedData.keywords.map((word, i) => (
+                        <span
+                          key={i}
+                          className="px-3 py-1.5 bg-zinc-800 border border-zinc-700
+                      hover:border-amber-500/40 hover:bg-amber-500/8 hover:text-amber-300
+                      text-zinc-300 text-xs font-medium rounded-lg
+                      transition-all duration-200 cursor-default animate-fadeIn"
+                        >
+                          {word}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Row 4: Actionable Recommendations */}
+                {streamedData.suggestions.length > 0 && (
+                  <div>
+                    <div className="flex items-center gap-2 mb-4">
+                      <Zap className="w-4 h-4 text-amber-400 shrink-0" />
+                      <h3 className="text-base font-bold text-zinc-100">Actionable Recommendations</h3>
+                    </div>
+                    <div className="space-y-3">
+                      {streamedData.suggestions.map((sugg, i) => (
+                        <div
+                          key={i}
+                          className="group bg-zinc-900 border border-zinc-800 hover:border-zinc-700
+                      rounded-xl p-5 transition-all duration-200 animate-slideIn"
+                          style={{ animationDelay: `${i * 0.06}s` }}
+                        >
+                          <div className="flex items-start justify-between gap-3 mb-2">
+                            <h4 className="font-semibold text-zinc-200 group-hover:text-amber-300 transition-colors text-sm leading-snug">
+                              {sugg.section}
+                            </h4>
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border shrink-0 ${getPriorityColor(sugg.priority)}`}>
+                              {sugg.priority}
+                            </span>
+                          </div>
+                          <p className="text-zinc-400 text-sm leading-relaxed">{sugg.recommendation}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            )}
+          </div>
+        </main>
+
       </div>
     </>
   );

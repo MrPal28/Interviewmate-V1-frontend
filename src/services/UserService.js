@@ -1,8 +1,9 @@
 
 import axios from "axios";
 
-const API_BASE = "https://api.interviewmate.site/api/v1";
-// const API_BASE = "http://localhost/api/v1";
+const API_BASE = "http://localhost/api/v1";
+// const API_BASE = "https://api.interviewmate.site/api/v1";
+
 const TOKEN_KEY = "token";
 const USER_KEY = "user";
 
@@ -109,11 +110,9 @@ const getUserProfile = async () => {
   const cachedUser = getStoredUser();
 
   if (cachedUser && cachedUser.skills && cachedUser.educations && cachedUser.companies) {
-    console.log("Loading Profile from Local Storage");
     return cachedUser;
   }
 
-  console.log("Fetching Profile from Backend");
   try {
     const resp = await api.get("/users/profile");
     const fullProfile = { ...cachedUser, ...resp.data };

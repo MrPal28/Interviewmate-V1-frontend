@@ -227,9 +227,9 @@ const UserProfile = () => {
           <div className="absolute top-[-5%] left-[-5%] w-96 h-96 bg-violet-700/40 blur-[120px] rounded-full mix-blend-screen"></div>
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6"> 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6"> 
-            <aside className="lg:col-span-4 space-y-4"> 
+        <div className="max-w-7xl pt-8 mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <aside className="lg:col-span-4 space-y-4">
               <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-16 bg-linear-to-r from-emerald-900/30 to-zinc-900/0"></div>
 
@@ -257,17 +257,38 @@ const UserProfile = () => {
                     )}
                   </div>
 
-                  <div className="mt-6 grid grid-cols-2 gap-2">
-                    <button onClick={handleStartEdit} className="col-span-2 flex items-center justify-center gap-2 py-2 bg-zinc-100 text-zinc-950 hover:bg-white rounded-lg text-xs font-bold transition-all">
-                      <Edit3 size={14} /> Edit Profile
+                  <div className="mt-6 flex flex-col gap-2">
+                    {/* Primary Action: Edit Profile */}
+                    <button
+                      onClick={handleStartEdit}
+                      className="group flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-800/60 py-2.5 text-sm font-semibold text-zinc-100 transition-all duration-200 hover:bg-zinc-800 hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] active:scale-[0.98]"
+                    >
+                      <Edit3 size={16} className="transition-transform duration-200 group-hover:scale-110" />
+                      Edit Profile
                     </button>
-                    <button onClick={handleCopyId} className="flex items-center justify-center gap-2 py-2 bg-zinc-950 border border-zinc-800 text-zinc-400 text-xs font-medium rounded-lg">
-                      {copied ? <CheckCircle2 size={14} className="text-emerald-500" /> : <Copy size={14} />}
-                      ID
-                    </button>
-                    <button onClick={handleLogout} className="flex items-center justify-center gap-2 py-2 bg-zinc-950 border border-zinc-800 text-rose-500 text-xs font-medium rounded-lg">
-                      Logout
-                    </button>
+
+                    {/* Secondary Actions Row */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={handleCopyId}
+                        className="group flex items-center justify-center gap-2 rounded-xl border border-zinc-800/60 bg-zinc-900/50 py-2.5 text-xs font-medium text-zinc-400 backdrop-blur-sm transition-all duration-200 hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-200 active:scale-[0.98]"
+                      >
+                        {copied ? (
+                          <CheckCircle2 size={14} className="text-emerald-400" />
+                        ) : (
+                          <Copy size={14} className="transition-transform duration-200 group-hover:scale-110" />
+                        )}
+                        {copied ? "Copied!" : "Copy ID"}
+                      </button>
+
+                      <button
+                        onClick={handleLogout}
+                        className="group flex items-center justify-center gap-2 rounded-xl border border-zinc-800/60 bg-zinc-900/50 py-2.5 text-xs font-medium text-zinc-400 backdrop-blur-sm transition-all duration-200 hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-400 active:scale-[0.98]"
+                      >
+                        {/* Optional: Add a Lucide <LogOut size={14} /> here if you have it! */}
+                        Logout
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -286,7 +307,7 @@ const UserProfile = () => {
               </div>
             </aside>
 
-            <main className="lg:col-span-8 space-y-5">
+            <main className="lg:col-span-8 space-y-14">
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-xl flex items-center justify-between">
                   <div>
@@ -354,7 +375,7 @@ const UserProfile = () => {
       </div>
       {editMode && form && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4 sm:p-6">
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onClick={handleCancelEdit}/>
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onClick={handleCancelEdit} />
 
           <div className="relative w-full max-w-3xl bg-zinc-900 rounded-2xl border border-zinc-800 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
             <div className="flex items-center justify-between p-6 border-b border-zinc-800 bg-zinc-900/50 backdrop-blur-sm">

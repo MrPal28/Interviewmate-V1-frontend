@@ -1,4 +1,5 @@
 
+import UserService from "../services/UserService";
 import Ai from "/assets/images/Ai.jpg";
 import Business from "/assets/images/Business.jpg";
 import coding from "/assets/images/coding.jpg";
@@ -7,6 +8,7 @@ import { motion } from "framer-motion";
 import Navbar from "../layout/NavBar";
 import Footer from "../layout/Footer";
 import { Link } from "react-router-dom";
+import { LogIn } from "lucide-react";
 
 const cardMeta = [
   { tag: "Mock Interview"},
@@ -79,7 +81,7 @@ const TICKER_ITEMS = [
 function HeroSection() {
   return (
     <>
-    <section className="relative min-h-screen pt-20 pb-16 lg:pt-32 lg:pb-24 overflow-hidden flex items-center">
+    <section className="relative min-h-screen pt-24 pb-16 lg:pt-32 lg:pb-24 overflow-hidden flex items-center">
       {/* Orbs */}
       <div className="absolute -top-[10%] -left-[10%] w-125 h-125 rounded-full bg-[rgba(79,70,229,0.18)] blur-[100px] pointer-events-none" />
       <div className="absolute -bottom-[10%] -right-[10%] w-150 h-150 rounded-full bg-[rgba(6,182,212,0.10)] blur-[120px] pointer-events-none" />
@@ -141,7 +143,7 @@ function HeroSection() {
           </div>
 
           {/* Stats Section Container */}
-          <div className="mt-12 w-full flex flex-col sm:flex-row items-start sm:items-center gap-8 border-t border-white/10 pt-8">
+          <div className=" w-full flex flex-col sm:flex-row items-start sm:items-center gap-8 border-t border-white/10 pt-8">
             {/* Social proof */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex">
@@ -152,26 +154,6 @@ function HeroSection() {
               <p className="m-0 text-slate-400 text-sm font-['DM_Sans',sans-serif] leading-relaxed">
                 <span className="text-white font-medium">7+ students</span> <br className="hidden sm:block" /> already preparing
               </p>
-            </div>
-
-            {/* Metrics */}
-            <div className="flex flex-wrap gap-6 items-center">
-              {[
-                // { num: "94%", label: "Success Rate" },
-                // { num: "1K+", label: "Questions" },
-              ].map((s, i) => (
-                <div key={s.num} className="flex items-center gap-6">
-                  {i > 0 && <div className="w-px h-10 bg-white/10 hidden sm:block" />}
-                  <div className="flex flex-col gap-1">
-                    <span className="font-['Syne',sans-serif] bg-[linear-gradient(135deg,#63b3ed,#06b6d4)] bg-clip-text text-transparent text-2xl lg:text-3xl font-extrabold">
-                      {s.num}
-                    </span>
-                    <span className="text-[10px] sm:text-xs text-slate-500 tracking-[0.08em] uppercase font-['DM_Sans',sans-serif]">
-                      {s.label}
-                    </span>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </motion.div>
@@ -207,22 +189,26 @@ function HeroSection() {
 }
 
 function Ticker() {
+  const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS];
+
   return (
-    <>
-      <div className="relative z-10 border-t border-white/[0.07] py-3.5 overflow-hidden bg-white/2">
-        <div className="flex gap-12 w-max animate-[ticker_22s_linear_infinite]">
-          {TICKER_ITEMS.map((item, i) => (
-            <div 
-              key={i} 
-              className="text-[0.72rem] tracking-widest font-medium text-[rgba(180,195,230,0.55)] uppercase whitespace-nowrap flex items-center gap-4"
-            >
-              <span className="text-[#63b3ed] text-[0.5rem]">◆</span>
-              {item}
-            </div>
-          ))}
-        </div>
+    <div className="relative overflow-hidden border-t border-b border-white/[0.07] py-3 bg-white/2">
+      {/* Fade edges */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-20 z-10 bg-linear-to-r from-[#0a0e1a] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-20 z-10 bg-linear-to-l from-[#0a0e1a] to-transparent" />
+
+      <div className="flex w-max animate-[ticker_22s_linear_infinite] hover:[animation-play-state:paused]">
+        {doubled.map((item, i) => (
+          <div
+            key={i}
+            className="flex items-center gap-2.5 px-7 text-[11px] tracking-[0.12em] font-mono font-medium text-white/40 uppercase whitespace-nowrap hover:text-white/70 transition-colors"
+          >
+            <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0" />
+            {item}
+          </div>
+        ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -333,7 +319,7 @@ function FeatureCard({ feature: f }) {
 const Hero = () => {
   return (
     <div className="min-h-screen text-white font-['DM_Sans',sans-serif] overflow-x-hidden">
-      <Navbar MainButtonText='Get Started' MainButtonRoute='/command-center' />
+      <Navbar MainButtonText={UserService.getToken()?'Get Started': 'Sign in / Sign up'} MainButtonRoute={'/command-center'} />
       <HeroSection />
       <FeaturesSection />
       <Footer />

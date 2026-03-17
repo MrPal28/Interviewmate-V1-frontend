@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import axios from 'axios';
 import Navbar from '../layout/NavBar';
@@ -155,15 +156,16 @@ const InterviewConfiguration = () => {
                                     <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
                                         <div className="w-2 h-2 rounded-sm bg-emerald-400" />
                                     </div>
-                                    <h2 className="text-xs font-bold text-white/50 uppercase tracking-[0.25em]">Protocols</h2>
+                                    <h2 className="text-xs font-bold text-white/50 uppercase tracking-[0.25em]">Reminder!</h2>
                                 </div>
 
                                 <ul className="space-y-6">
                                     {[
                                         { num: "01", text: "Initialize session by selecting data source." },
                                         { num: "02", text: "PDF optimization required for parsing." },
-                                        { num: "03", text: "Multi-topic arrays comma-delimited." },
-                                        { num: "04", text: "Define difficulty parameters." }
+                                        { num: "03", text: "Define difficulty parameters and number of Questions." },
+                                        { num: "04", text: "Please ensure that you do not switch tabs or minimize the browser during the interview." },
+                                        { num: "05", text: "Please ensure you do not refresh the page or perform any right‑click actions during the interview." }
                                     ].map(({ num, text }) => (
                                         <li key={num} className="group flex gap-4 items-start">
                                             <span className="font-mono text-[11px] text-emerald-500/60 mt-0.5 shrink-0 pt-px">{num}</span>
@@ -187,7 +189,7 @@ const InterviewConfiguration = () => {
                                     </div>
                                 ) : (
                                     <p className="text-[11px] text-gray-500 leading-relaxed italic">
-                                        Malpractice detected via multi-person screen analysis. Score penalty of 50% applies on violation.
+                                        If you violate the above rules, it will be considered malpractice and the interview session will end immediately.
                                     </p>
                                 )}
                             </div>
@@ -216,7 +218,7 @@ const InterviewConfiguration = () => {
                                                 {useResume === val && (
                                                     <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-emerald-400/60 to-transparent" />
                                                 )}
-                                                <span className="text-lg mb-1 relative z-10">{icon}</span>
+                                                <span className="text-2xl mb-1 relative z-10">{icon}</span>
                                                 <span className="text-sm font-black tracking-widest uppercase relative z-10">{label}</span>
                                                 <span className="text-[10px] tracking-wider opacity-60 relative z-10">{sub}</span>
                                             </button>

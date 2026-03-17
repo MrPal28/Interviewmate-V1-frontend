@@ -1,73 +1,107 @@
 import { FcGoogle } from "react-icons/fc";
+import { useState } from "react"
 
 
 // const BASE_URL="http://localhost/oauth2/authorization";
-const BASE_URL="https://api.interviewmate.site/oauth2/authorization";
+const BASE_URL = "https://api.interviewmate.site/oauth2/authorization";
 const OAUTH_PROVIDERS = [
     {
         id: "google",
         label: "Google",
-        bg: "bg-white/10 hover:bg-white/15 backdrop-blur-sm",
-        border: "border-white/20",
-        textColor: "text-white",
-        glowColor: "rgba(255,255,255,0.15)",
-        icon: <FcGoogle className="w-5 h-5" />,
+        glowColor: "rgba(66,133,244,0.25)",
+        borderGrad: "linear-gradient(135deg, #4285F4, #EA4335, #FBBC05, #34A853)",
+        hoverBg: "rgba(66,133,244,0.07)",
+        icon: <FcGoogle />,
     }
 ];
 
-const OAuthButtons = () => (
-    <div className="flex gap-4 mt-4 justify-center">
-        {OAUTH_PROVIDERS.map((provider) => (
-            <button
-                key={provider.id}
-                type="button"
-                onClick={() => window.location.href = `${BASE_URL}/${provider.id}`}
-                className={`group relative flex items-center justify-center overflow-hidden
-                    w-12 h-12 hover:w-48 rounded-full
-                    border transition-all duration-500 ease-in-out
-                    active:scale-95 cursor-pointer
-                    ${provider.bg} ${provider.border}`}
+const OAuthButtons = () => {
+    return (
+        <div className="flex flex-col items-center gap-2.5">
+            {/* Divider */}
+            <div className="flex items-center gap-3 w-80 mb-1.5">
+                <div className="flex-1 h-px bg-white/8" />
+                <span className="text-[11px] tracking-widest uppercase text-white/25 font-medium">
+                    continue with
+                </span>
+                <div className="flex-1 h-px bg-white/8" />
+            </div>
+
+            {OAUTH_PROVIDERS.map((provider) => (
+                <OAuthButton key={provider.id} provider={provider} />
+            ))}
+        </div>
+    );
+};
+
+const OAuthButton = ({ provider }) => {
+    const [hovered, setHovered] = useState(false);
+
+    return (
+        <button
+            type="button"
+            onClick={() => (window.location.href = `${BASE_URL}/${provider.id}`)}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            className="group relative flex items-center w-80 h-12 rounded-[14px] overflow-hidden
+            bg-white/4 cursor-pointer active:scale-[0.98]
+                transition-all duration-200 ease-out outline-none border-none"
+            style={{
+                transform: hovered ? "translateY(-2px) scale(1.01)" : "translateY(0) scale(1)",
+                boxShadow: hovered
+                    ? `0 8px 32px ${provider.glowColor}, 0 2px 8px rgba(0,0,0,0.4)`
+                    : "none",
+                transition: "transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s ease",
+            }}
+        >
+
+            <span
+                className="absolute inset-0 rounded-[14px] pointer-events-none"
                 style={{
-                    boxShadow: "0 0 0 rgba(99,102,241,0)",
+                    padding: "1px",
+                    background: provider.borderGrad,
+                    WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                    WebkitMaskComposite: "xor",
+                    maskComposite: "exclude",
+                    opacity: hovered ? 1 : 0.45,
+                    transition: "opacity 0.25s",
                 }}
-                onMouseEnter={e => {
-                    e.currentTarget.style.boxShadow = `0 0 20px ${provider.glowColor}, 0 0 40px ${provider.glowColor}`;
+            />
+            <span
+                className="absolute inset-0 rounded-[14px] pointer-events-none"
+                style={{
+                    background: provider.hoverBg,
+                    opacity: hovered ? 1 : 0,
+                    transition: "opacity 0.25s",
                 }}
-                onMouseLeave={e => {
-                    e.currentTarget.style.boxShadow = "0 0 0 rgba(99,102,241,0)";
+            />
+
+            <span
+                className="absolute inset-0 pointer-events-none z-10"
+                style={{
+                    background:
+                        "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.06) 50%, transparent 60%)",
+                    transform: hovered ? "translateX(100%)" : "translateX(-100%)",
+                    transition: hovered ? "transform 0.55s ease" : "none",
                 }}
+            />
+
+            <span className="relative z-20 w-12 flex items-center justify-center shrink-0">
+                {provider.icon}
+            </span>
+            <span className="relative z-20 w-px h-6 bg-white/8 shrink-0" />
+            <span className="relative z-20 flex-1 text-center text-sm font-medium text-white/80 
+            group-hover:text-white transition-colors duration-200 pr-12">
+                Continue with {provider.label}
+            </span>
+            <span
+                className="relative z-20 w-12 flex items-center justify-center text-white/20 text-base
+          group-hover:text-white/55 transition-all duration-200 group-hover:translate-x-0.5"
             >
-                {/* Animated shimmer sweep on hover */}
-                <span className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] 
-                    transition-transform duration-700 ease-in-out
-                    bg-gradient-to-r from-transparent via-white/10 to-transparent 
-                    skew-x-12 pointer-events-none z-10" 
-                />
-
-                {/* Subtle pulsing ring */}
-                <span className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100
-                    ring-2 ring-white/20 scale-90 group-hover:scale-110
-                    transition-all duration-500 pointer-events-none" 
-                />
-
-                {/* Icon */}
-                <span className="absolute left-3 flex items-center justify-center 
-                    transition-all duration-500 z-20
-                    group-hover:left-3.5">
-                    {provider.icon}
-                </span>
-
-                {/* Label */}
-                <span className={`absolute left-11 text-sm font-semibold whitespace-nowrap 
-                    opacity-0 group-hover:opacity-100 
-                    translate-x-2 group-hover:translate-x-0
-                    transition-all duration-500 delay-150 z-20
-                    ${provider.textColor}`}>
-                    Continue with {provider.label}
-                </span>
-            </button>
-        ))}
-    </div>
-);
+                →
+            </span>
+        </button>
+    );
+};
 
 export default OAuthButtons;
