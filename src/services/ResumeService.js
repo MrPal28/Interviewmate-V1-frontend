@@ -1,6 +1,7 @@
 import UserService from "./UserService";
 
-const API_URL = "http://localhost/api/v1";
+// const API_BASE_URL = "http://localhost/api/v1";
+const API_BASE_URL = "https://api.interviewmate.site/api/v1";
 const allowedMime = ['application/pdf'];
 const allowedExtensions = ['.doc', '.docx'];
 
@@ -31,7 +32,7 @@ async function analyzeFile(file, jobDescription) {
 
     const token = UserService.getToken?.() || null;
 
-    const response = await fetch(`${API_URL}/resume/analyze-file`, {
+    const response = await fetch(`${API_BASE_URL}/resume/analyze-file`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData
@@ -68,7 +69,7 @@ async function analyzeById(resumeId, jobDescription) {
 
     const token = UserService.getToken?.() || null;
 
-    const response = await fetch(`${API_URL}/resume/analyze-by-id`, {
+    const response = await fetch(`${API_BASE_URL}/resume/analyze-by-id`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -95,7 +96,7 @@ async function analyzeById(resumeId, jobDescription) {
 async function saveResumeData(params) {
     const token = UserService.getToken() || null;
 
-    const response = await fetch(`${API_URL}/resume/save`, {
+    const response = await fetch(`${API_BASE_URL}/resume/save`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

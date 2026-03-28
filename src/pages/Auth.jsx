@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../layout/NavBar";
@@ -7,6 +7,7 @@ import Footer from "../layout/Footer";
 import DancingRobot from "../components/DancingRobot";
 import UserService from "../services/UserService";
 import OAuthButtons from "../components/OAuthProviders";
+
 
 const Auth = () => {
     const [isLogin, setIsLogin] = useState(true);
@@ -32,6 +33,26 @@ const Auth = () => {
     const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
 
     const navigate = useNavigate();
+
+    useEffect(() => {
+    const hash = window.location.hash; // "#token=XYZ"
+
+    if (hash.includes("token=")) {
+        const token = hash.split("=")[1];
+
+        // Store token
+        localStorage.setItem("token", token);
+
+        // Set axios header (VERY IMPORTANT)
+        UserService.setAuthToken(token);
+
+        // Clean URL
+        window.location.hash = "";
+
+        // Redirect to dashboard
+        navigate("/command-center");
+    }
+}, [navigate]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
