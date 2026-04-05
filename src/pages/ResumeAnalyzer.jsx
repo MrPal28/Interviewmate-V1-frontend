@@ -11,6 +11,7 @@ const ResumeAnalyzer = () => {
   const [analysisData, setAnalysisData] = useState(null);
   const [isFromUs, setIsFromUs] = useState(null); // null, true, or false
   const [resumeFound, setResumeFound] = useState(true);
+  const [checkingResume, setCheckingResume] = useState(false);
   const [streamedData, setStreamedData] = useState({
     score: 0,
     atsCompatibility: 0,
@@ -205,10 +206,39 @@ const ResumeAnalyzer = () => {
               </p>
               <div className="flex gap-3">
                 <button
-                  onClick={() => {
+                  // onClick={() => {
+                  //   setIsFromUs(true);
+                  //   const id = localStorage.getItem('resumeid');
+                  //   setResumeFound(!!id); // Set to true if exists, false if null
+                  // }}
+                  onClick={async () => {
                     setIsFromUs(true);
-                    const id = localStorage.getItem('resumeid');
-                    setResumeFound(!!id); // Set to true if exists, false if null
+                    setCheckingResume(true);
+                    setError('');
+
+                    try {
+                      // First check local cache
+                      let resumeId = localStorage.getItem('resumeid');
+
+                      if (!resumeId) {
+                        // fallback → call API only if needed
+                        const data = await ResumeService.getResume();
+                        resumeId = data?.id;
+
+                        if (resumeId) {
+                          localStorage.setItem('resumeid', resumeId);
+                          console.log("Resume ID:", localStorage.getItem('resumeid'));
+                        }
+                      }
+
+                      setResumeFound(!!resumeId);
+
+                    } catch (err) {
+                      console.error("Resume check failed:", err);
+                      setResumeFound(false);
+                    } finally {
+                      setCheckingResume(false);
+                    }
                   }}
                   className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-200 border ${isFromUs === true
                     ? 'bg-indigo-500/20 border-indigo-500/50 text-indigo-400'

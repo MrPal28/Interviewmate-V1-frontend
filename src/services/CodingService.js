@@ -1,7 +1,7 @@
 import UserService from "./UserService";
 
-const API_BASE_URL = "https://api.interviewmate.site/api/v1";
-// const API_BASE_URL = "http://localhost/api/v1";
+// const API_BASE_URL = "https://api.interviewmate.site/api/v1";
+const API_BASE_URL = "http://localhost/api/v1";
 
 const getHeaders = () => ({
   "Content-Type": "application/json",

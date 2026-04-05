@@ -1,8 +1,8 @@
 
 import axios from "axios";
 
-// const API_BASE_URL = "http://localhost/api/v1";
-const API_BASE_URL = "https://api.interviewmate.site/api/v1";
+const API_BASE_URL = "http://localhost/api/v1";
+// const API_BASE_URL = "https://api.interviewmate.site/api/v1";
 
 const TOKEN_KEY = "token";
 const USER_KEY = "user";

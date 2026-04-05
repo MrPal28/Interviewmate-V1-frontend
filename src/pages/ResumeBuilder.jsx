@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Download, Plus, Trash2, Layout, FileText,
     Briefcase, GraduationCap, Code, RefreshCw,
@@ -109,9 +109,50 @@ const ResumeBuilder = () => {
         ]
     };
 
+    function mapResume(apiData) {
+    if (!apiData) return null;
+
+    return {
+        personalInfo: apiData.personalInfo || {},
+        summary: apiData.summary || '',
+        experiences: apiData.experience || [],   // 👈 API → UI mapping
+        projects: apiData.projects || [],
+        education: apiData.education || [],
+        skills: apiData.skills || []
+    };
+}
+
     const [formData, setFormData] = useState(initialData);
     const [resumeData, setResumeData] = useState(initialData);
     const [reflecting, setReflecting] = useState(false);
+
+    useEffect(() => {
+    async function fetchResume() {
+        try {
+            const data = await ResumeService.getResume();
+
+            if (data) {
+                const mapped = mapResume(data);
+
+                const finalData = {
+                    ...initialData,
+                    ...mapped,
+                    personalInfo: {
+                        ...initialData.personalInfo,
+                        ...mapped.personalInfo
+                    }
+                };
+
+                setFormData(finalData);
+                setResumeData(finalData);
+            }
+        } catch (error) {
+            console.error("Failed to fetch resume:", error.message);
+        }
+    }
+
+    fetchResume();
+}, []);
 
     const handleReflectChanges = () => {
         setReflecting(true);

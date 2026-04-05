@@ -1,7 +1,7 @@
 import UserService from "./UserService";
 
-// const API_BASE_URL = "http://localhost/api/v1";
-const API_BASE_URL = "https://api.interviewmate.site/api/v1";
+const API_BASE_URL = "http://localhost/api/v1";
+// const API_BASE_URL = "https://api.interviewmate.site/api/v1";
 const allowedMime = ['application/pdf'];
 const allowedExtensions = ['.doc', '.docx'];
 
@@ -120,4 +120,29 @@ async function saveResumeData(params) {
     return data
 }
 
-export default { validateFile, analyzeFile, saveResumeData, analyzeById };
+async function getResume() {
+    const token = UserService.getToken?.() || null;
+
+    const response = await fetch(`${API_BASE_URL}/resume`, {
+        method: "GET",
+        headers: {
+            ...(token && { Authorization: `Bearer ${token}` })
+        }
+    });
+
+    if (!response.ok) {
+        let message = "Failed to fetch resume";
+        try {
+            const errJson = await response.json();
+            message = errJson.message || JSON.stringify(errJson);
+        } catch {
+            try { message = await response.text(); } catch {}
+        }
+        throw new Error(message || "Failed to fetch resume");
+    }
+
+    const data = await response.json();
+    return data;
+}
+
+export default { validateFile, analyzeFile, saveResumeData, analyzeById, getResume };
