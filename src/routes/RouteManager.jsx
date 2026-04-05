@@ -36,7 +36,7 @@ function RouteManager() {
                 <Route path="/interview-Configuration" element={<ProtectedRoute><InterviewConfiguration /></ProtectedRoute>} />
                 <Route path="/interview" element={<ProtectedRoute><Interview /></ProtectedRoute>} />
                 <Route path="/interview-report-history" element={<ProtectedRoute><InterviewReportHistory /></ProtectedRoute>} />
-                <Route path="/resume-based-job-matching" element={<ProtectedRoute><ResumeBasedJobMatching /></ProtectedRoute>} />
+                <Route path="/upcoming-features" element={<ProtectedRoute><ResumeBasedJobMatching /></ProtectedRoute>} />
                 <Route path="*" element={<Page404 />} />
             </Routes>
         </>

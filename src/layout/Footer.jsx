@@ -42,7 +42,8 @@ const Footer = () => {
 
       {/* Copyright */}
       <div className="text-center text-[11px] text-gray-500 pb-4">
-        © {year} Interview Mate
+        © {year} Interview Mate - All rights reserved.
+        Build with ❤️ by InterviewMate Team
       </div>
     </footer>
   );

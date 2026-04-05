@@ -61,8 +61,8 @@ const features = [
     tagColor: "text-[#2dd4bf] bg-[#2dd4bf]/10", dot: "bg-[#14b8a6]",
   },
   {
-    title: "Resume Based Job Matching",
-    description: "AI matches your resume with suitable job roles and required skill gaps.",
+    title: "UPCOMING FEATURE",
+    description: "Stay tuned for more powerful tools coming soon.",
     icon: "💼", tag: "Coming Soon",
     accent: "bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.12),transparent_70%)]",
     iconBg: "bg-[#6366f1]", glow: "shadow-[0_0_24px] shadow-[#6366f1]/35",
@@ -72,9 +72,9 @@ const features = [
 ];
 
 const TICKER_ITEMS = [
-  "AI-Powered Practice", "Real-time Feedback", "1000+ Questions",
+  "AI-Powered Practice", "Real-time Feedback", "Dynamic Questions",
   "Personalized Learning", "Skill Assessment", "Mock Interviews",
-  "AI-Powered Practice", "Real-time Feedback", "1000+ Questions",
+  "AI-Powered Practice", "Real-time Feedback", "Dynamic Questions",
   "Personalized Learning", "Skill Assessment", "Mock Interviews",
 ];
 
@@ -134,7 +134,7 @@ function HeroSection() {
 
           {/* Pills */}
           <div className="mt-6 flex flex-wrap gap-3">
-            {["No credit card", "Cancel anytime", "Free 7-day trial"].map(f => (
+            {["No credit card", "Open Source", "Free Free Free"].map(f => (
               <span key={f} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-slate-400 text-xs sm:text-sm font-['DM_Sans',sans-serif]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#22d3ee] shrink-0" />
                 {f}

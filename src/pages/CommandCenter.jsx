@@ -52,12 +52,12 @@ function CommandCenter() {
         },
         {
             id: 5,
-            title: 'RESUME BASED JOB MATCHING',
-            subtitle: 'CAREER RECOMMENDATION',
-            description: 'Connects your resume to careers.',
+            title: 'UPCOMING FEATURE',
+            subtitle: 'features to be announced',
+            description: 'Stay tuned for more powerful tools coming soon.',
             color: '#f59e0b',
             shadow: 'shadow-amber-500/20',
-            page: '/resume-based-job-matching',
+            page: '/upcoming-features',
             icon: <Briefcase size={48} />
         }
     ];
