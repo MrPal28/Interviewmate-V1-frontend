@@ -90,7 +90,7 @@ const PastSubmissions = () => {
             <div className="p-4 bg-indigo-500/10 rounded-full mb-4">
               <Code2 className="text-indigo-400 w-8 h-8" />
             </div>
-            <p className="text-slate-400 text-xl font-medium">No code deployments found.</p>
+            <p className="text-slate-400 text-xl font-medium">No code submissions found.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4">

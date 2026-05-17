@@ -1,9 +1,7 @@
 import { FcGoogle } from "react-icons/fc";
 import { useState } from "react"
+import { API_BASE_URL } from "../config/api";
 
-
-const BASE_URL="http://localhost/oauth2/authorization";
-// const BASE_URL = "https://api.interviewmate.site/oauth2/authorization";
 const OAUTH_PROVIDERS = [
     {
         id: "google",
@@ -40,7 +38,7 @@ const OAuthButton = ({ provider }) => {
     return (
         <button
             type="button"
-            onClick={() => (window.location.href = `${BASE_URL}/${provider.id}`)}
+            onClick={() => (window.location.href = `${API_BASE_URL}/${provider.id}`)}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             className="group relative flex items-center w-80 h-12 rounded-[14px] overflow-hidden
